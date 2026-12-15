@@ -20,6 +20,7 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import android.media.MediaCodecInfo
 import android.media.MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
@@ -75,6 +76,7 @@ class MainActivity : FlutterActivity() {
 
     private var pendingPicker: PendingPicker? = null
     private val documentPicker by lazy { DocumentPicker(this) }
+    private val touchpadMouse by lazy { TouchpadMouse(this) }
 
     private var isAudioStart = false
     private val audioRecordHandle = AudioRecordHandle(this, { false }, { isAudioStart })
@@ -119,6 +121,12 @@ class MainActivity : FlutterActivity() {
         }
         return super.dispatchKeyEvent(event)
     }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        touchpadMouse.dispatch(event) { super.dispatchTouchEvent(it) }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        touchpadMouse.dispatch(event) { super.dispatchGenericMotionEvent(it) }
 
     private fun requestMediaProjection() {
         val intent = Intent(this, PermissionRequestTransparentActivity::class.java).apply {
